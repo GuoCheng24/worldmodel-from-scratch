@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="交互式探索世界模型的预测误差、可用视野与真实评估表现。数据来自可复现的公开实验。">
+<link rel="canonical" href="https://guocheng24.github.io/worldmodel-from-scratch/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="世界模型可靠性实验室 · World Model Lab">
+<meta property="og:description" content="模型能预测未来，但它能预测多远？用真实实验数据检查世界模型何时不再值得信任。">
+<meta property="og:image" content="https://guocheng24.github.io/worldmodel-from-scratch/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10151d">
+<title>世界模型可靠性实验室 · World Model Lab</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#top"><span class="mark">WM</span><span>WORLD MODEL LAB<small>世界模型可靠性实验室</small></span></a><nav><a href="#intuition">核心问题</a><a href="#experiment">交互实验</a><a href="#lessons">六节课程</a><a href="#evidence">证据与边界</a><a class="source" href="https://github.com/GuoCheng24/worldmodel-from-scratch" target="_blank" rel="noreferrer">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="hero">
+<div class="eyebrow">A MODEL CAN BE USEFUL — AND STILL BE WRONG</div>
+<h1>模型能预测未来。<br><em>但它能预测多远？</em></h1>
+<p class="lead">一个世界模型可能在单步预测上表现优秀，却在连续想象中迅速偏离真实系统。这里不只展示模型如何工作，更测量它何时开始不值得信任。</p>
+<div class="hero-actions"><a class="button primary" href="#experiment">进入交互实验 ↓</a><a class="button secondary" href="https://github.com/GuoCheng24/worldmodel-from-scratch" target="_blank" rel="noreferrer">查看可复现代码 ↗</a></div>
+<div class="hero-stats"><div><b>6</b><span>循序渐进课程</span></div><div><b>640</b><span>每任务 rollout 样本</span></div><div><b>3</b><span>公开模型规模</span></div><div><b>2</b><span>独立研究方向</span></div></div>
+</section>
+<section id="intuition" class="section intro-grid"><div><div class="eyebrow">01 / THE QUESTION</div><h2>单步准确，不代表长期可信。</h2><p>模型每一步只犯一点错，误差却会沿着 rollout 传播、累积，甚至被系统动力学放大。真正重要的问题不是“训练损失有多低”，而是：在当前任务、当前状态下，模型还能为规划提供多少可靠信息？</p><p class="muted">本实验室把预测与真实轨迹放在一起，并明确区分可视化直觉、实际测量和研究者解释。</p></div><figure class="visual"><img src="./assets/figures/imagination-invertedpendulum.gif" alt="真实倒立摆与模型想象轨迹对比"><figcaption>同一初始状态与动作：真实系统保持稳定，模型想象的轨迹却在后续步骤中失稳。<a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/make_imagination.py">生成脚本</a></figcaption></figure></section>
+<section id="experiment" class="section experiment"><div class="eyebrow">02 / INTERACTIVE EVIDENCE</div><h2>模型规模变大，预测就一定更可靠吗？</h2><p class="section-lead">选择任务，比较 TD-MPC2 三种已发布模型规模。左侧是模型在规划器自身 3-step 视野内输给“假设状态不变”这一简单基线的 rollout 占比；右侧是对应评估回报。</p>
+<div class="panel"><div class="controls"><label for="task">选择任务</label><select id="task"><option value="cartpole-swingup">cartpole-swingup</option><option value="walker-walk">walker-walk</option><option value="cheetah-run">cheetah-run</option><option value="finger-spin">finger-spin</option><option value="reacher-easy">reacher-easy</option><option value="cup-catch">cup-catch</option><option value="pendulum-swingup">pendulum-swingup</option><option value="hopper-stand">hopper-stand</option></select><span class="tag">实测数据 · 非实时</span></div>
+<div class="chart-head"><div><h3>三步预测输给“原地不动”基线的比例</h3><p>越低越好；不是成功率，也不是 reward。</p></div><span class="unit">0–100%</span></div><div id="failure-chart" class="bars" role="img" aria-label="不同模型规模的三步预测失败比例"></div>
+<div class="chart-head returns-head"><div><h3>同一任务的评估回报</h3><p>两集评估均值，范围 0–1000；与上方 640 条 rollout 诊断不是同一统计样本。</p></div><span class="unit">0–1000</span></div><div id="return-chart" class="bars returns" role="img" aria-label="不同模型规模的评估回报"></div>
+<div id="insight" class="insight" aria-live="polite"></div>
+</div>
+<div class="callout"><strong>关键观察</strong><span>模型从 1M 扩到 48M，诊断指标的跨任务中位数从 48% 降到 4%；再扩到 317M，中位数仍是 4%。但 cartpole-swingup 在 317M 上升到 57%。更大的模型并不保证每个任务都更可靠。</span></div>
+</section>
+<section id="horizon" class="section horizon-section"><div class="eyebrow">03 / USABLE PREDICTION HORIZON</div><h2>可用视野不是一个固定常数。</h2><p class="section-lead">同一个模型、同一个动力学系统，不同轨迹的误差增长也不同。下面展示仓库 Lorenz 示例中 600 条轨迹 × 900 步的真实诊断输出；按钮只切换已报告的分位数，不会在浏览器里伪造或重新拟合数据。</p><div class="horizon-panel"><div class="horizon-copy"><div class="horizon-controls" role="group" aria-label="选择可用预测视野分位数"><button data-horizon="p05">5th percentile</button><button data-horizon="p50" class="active">Median</button><button data-horizon="p95">95th percentile</button></div><div class="horizon-value"><strong id="horizon-value">590</strong><span>steps · usable horizon</span></div><p id="horizon-caption" aria-live="polite">中位数：一半轨迹的可用预测范围不超过 590 步。</p><p class="micro-note">结果来自 <a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/examples/diagnose_lorenz.py">examples/diagnose_lorenz.py</a>；不是所有任务或视频世界模型的通用保证。</p></div><figure><img src="./assets/figures/rollout-error.png" alt="Lorenz 示例的开放环预测误差随时间变化图"><figcaption>预测误差增长；测量协议与诊断实现均在仓库中。</figcaption></figure></div><div class="horizon-visual"><figure><img src="./assets/tdmpc2/tdmpc2-trust.gif" alt="TD-MPC2 任务中可用预测视野随 episode 状态变化的动画"><figcaption>TD-MPC2：同一模型在不同任务、不同状态下的可用预测视野并不固定。</figcaption></figure><div class="dce-finding"><div class="eyebrow">A SECOND DOMAIN · DCE-MRI</div><h3>全图指标提升，病灶区域却没有超过简单基线。</h3><p>在公开乳腺 DCE-MRI 数据上，2M 参数 U-Net 相对复制输入基线，全切片 SSIM 提升 <strong>0.07</strong>、PSNR 提升 <strong>4.1 dB</strong>；但在病灶框内，它与只看单个体素的 256 项查找表打平。</p><p class="micro-note">单数据集、单 U-Net、单训练预算、矩形病灶框实验；不能据此推断临床效用。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/tree/main/integrations/dce-mri">查看数据、协议与限制 ↗</a></div></div></section>\n<section id="lessons" class="section"><div class="eyebrow">03 / SIX RUNNABLE LESSONS</div><h2>从构建模型，到知道何时不该相信它。</h2><p class="section-lead">每节课程均有独立 Python 脚本；前四节只需基础 Python 科学计算环境，后两节引入真实环境与机器人任务。</p><div class="lesson-grid">
+<article><span>LESSON 01</span><h3>50 行构建世界模型</h3><p>训练一步预测模型，比较预测状态变化与直接预测下一状态。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/lessons/01_a_world_model_in_50_lines.py">查看脚本 ↗</a></article>
+<article><span>LESSON 02</span><h3>为什么 rollout 会漂移</h3><p>测量单步误差如何在连续想象中放大，以及不同统计汇总如何改变结论。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/lessons/02_why_rollouts_drift.py">查看脚本 ↗</a></article>
+<article><span>LESSON 03</span><h3>用不可信模型做规划</h3><p>观察规划器如何使用模型，以及预测误差如何影响动作选择。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/lessons/03_planning_with_a_model_you_do_not_trust.py">查看脚本 ↗</a></article>
+<article><span>LESSON 04</span><h3>潜空间模型与坍塌</h3><p>探索表示学习、潜空间动力学与模型失效之间的关系。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/lessons/04_latent_models_and_collapse.py">查看脚本 ↗</a></article>
+<article><span>LESSON 05</span><h3>真实环境</h3><p>从可控的合成系统走向带有真实环境约束的实验。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/lessons/05_real_environments.py">查看脚本 ↗</a></article>
+<article><span>LESSON 06</span><h3>真实机械臂</h3><p>把模型预测与真实机器人系统联系起来，理解仿真与现实之间的边界。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/lessons/06_a_real_robot_arm.py">查看脚本 ↗</a></article>
+</div></section>
+<section id="evidence" class="section evidence"><div class="eyebrow">04 / EVIDENCE & LIMITS</div><h2>每个数字，都应该能追溯到实验。</h2><div class="evidence-grid"><div><h3>数据来源</h3><p>TD-MPC2 发布的 mt30 checkpoints，使用其自身代码和环境加载；严格匹配模型参数。诊断覆盖 8 个任务，每个任务 10 个 episode、每集 64 个起点，共 640 条 rollout。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/tree/main/integrations/tdmpc2">实验说明与原始数据 ↗</a></div><div><h3>不能推出什么</h3><p>“预测输给静止基线”不等于 agent 一定失败；高回报也不证明模型在每个状态都可信。规划器每步重规划并使用价值函数 bootstrap，因此 reward 与局部预测诊断并不一一对应。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/blob/main/wm/diagnose.py">诊断实现与边界 ↗</a></div><div><h3>另一条独立证据</h3><p>DCE-MRI 实验表明，全图指标可能掩盖病灶区域表现；简单基线在局部区域也可能接近复杂模型。数据集有非商业使用限制。</p><a href="https://github.com/GuoCheng24/worldmodel-from-scratch/tree/main/integrations/dce-mri">查看 MRI 实验与许可说明 ↗</a></div></div><p class="footnote">这是研究与教育展示，不是模型排行榜、生产认证或医疗建议。页面中的 TD-MPC2 数值为仓库记录的历史实验结果，不会自动更新；请以链接中的实验记录、版本和复现脚本为准。</p></section>
+</main>
+<footer><span>WORLD MODEL LAB</span><span>Built around reproducible evidence · <a href="https://github.com/GuoCheng24/worldmodel-from-scratch">Source repository ↗</a></span></footer>
+<script src="./app.js"></script>
+</body></html>
