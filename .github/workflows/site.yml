@@ -44,8 +44,7 @@ jobs:
           cp integrations/dce-mri/dce-baselines.png site/assets/tdmpc2/
           cp .github/assets/social-preview.png site/assets/social-preview.png
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       - name: Upload Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
