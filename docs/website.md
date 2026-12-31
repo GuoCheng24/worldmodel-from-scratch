@@ -17,4 +17,4 @@ python -m http.server 8000 --directory site
 
 ## Publishing
 
-`.github/workflows/site.yml` validates the static source and assembles the evidence assets for GitHub Pages. It asks GitHub Pages to enable itself with the workflow token. If repository policy blocks automatic enablement, choose **Settings → Pages → Build and deployment → GitHub Actions** once, then rerun the workflow.
+`.github/workflows/site.yml` validates the static source and assembles the evidence assets for GitHub Pages. The Pages deploy job runs only on pushes to main. Before merging or immediately after, enable GitHub Pages manually once: **Settings → Pages → Build and deployment → Source → GitHub Actions**. The current GitHub connection cannot create the Pages site through repository administration APIs. After that one-time setting, pushes to main deploy the site.
