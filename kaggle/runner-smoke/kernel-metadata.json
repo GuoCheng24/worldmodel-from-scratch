@@ -1,6 +1,6 @@
 {
   "id": "chengoogolx/worldmodel-runner-smoke",
-  "title": "World Model Kaggle Runner Smoke",
+  "title": "worldmodel-runner-smoke",
   "code_file": "worldmodel-runner-smoke.ipynb",
   "language": "python",
   "kernel_type": "notebook",

@@ -1,7 +1,7 @@
 name: Kaggle shared runner cross-repository smoke
 on:
   push:
-    branches: [main]
+    branches: [main, infra/kaggle-runner-smoke-fix]
     paths:
       - ".github/workflows/kaggle-runner-smoke.yml"
       - "kaggle/runner-smoke/**"
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   cross-repository-smoke:
-    uses: GuoCheng24/vllm/.github/workflows/reusable-kaggle-kernel.yml@f1933fa7b27be922eede9cccfbbff6c55961094c
+    uses: GuoCheng24/vllm/.github/workflows/reusable-kaggle-kernel.yml@5c6a0deabf0ebea39125efd6b58751496f68c992
     with:
       kernel_dir: kaggle/runner-smoke
       kernel_slug: chengoogolx/worldmodel-runner-smoke
