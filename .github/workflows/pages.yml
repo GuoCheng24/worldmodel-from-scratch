@@ -1,0 +1,65 @@
+name: Publish World Model Lab
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "figures/**", "integrations/tdmpc2/**", ".github/assets/social-preview.png", ".github/workflows/pages.yml"]
+  pull_request:
+    paths: ["site/**", "figures/**", "integrations/tdmpc2/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate site sources and evidence assets
+        run: |
+          test -s site/index.html
+          test -s site/style.css
+          test -s site/app.js
+          test -s figures/imagination-invertedpendulum.gif
+          test -s figures/rollout-error.png
+          test -s integrations/tdmpc2/tdmpc2-diagnosis.png
+          test -s integrations/tdmpc2/tdmpc2-trust.gif
+          node --check site/app.js
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Check(HTMLParser):
+              pass
+          page = Path("site/index.html").read_text(encoding="utf-8")
+          Check().feed(page)
+          for required in ("assets/figures/imagination-invertedpendulum.gif", "assets/figures/rollout-error.png", "assets/tdmpc2/tdmpc2-diagnosis.png", "assets/tdmpc2/tdmpc2-trust.gif"):
+              assert required in page, f"missing reference: {required}"
+          print("HTML parses; required evidence references are present.")
+          PY
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble static evidence bundle
+        run: |
+          mkdir -p site/assets/figures site/assets/tdmpc2
+          cp figures/imagination-invertedpendulum.gif figures/rollout-error.png site/assets/figures/
+          cp integrations/tdmpc2/tdmpc2-diagnosis.png integrations/tdmpc2/tdmpc2-trust.gif site/assets/tdmpc2/
+          cp .github/assets/social-preview.png site/assets/social-preview.png
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
